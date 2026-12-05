@@ -69,3 +69,4 @@ RED: all three new static asset requests returned 404 before implementation; the
 GREEN: 26 Python tests passed (19 unit tests, 7 HTTP integration tests); all 7 Playwright tests passed. Original seeded/fixed behavior, server approval and audit-history regressions remain green.
 
 Visual inspection: 1440 px desktop and 390 px mobile renders inspected. Forest imagery and text are legible, navigation works, table scrolling stays within its container and history status badges remain visible. No browser page errors; document width was 390 px at a 390 px viewport. Previews: test-results/forest-ui-desktop.png and test-results/forest-ui-mobile.png.
+
