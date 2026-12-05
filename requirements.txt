@@ -1,0 +1,2 @@
+# Python 3.10+ standard library only; no third-party runtime dependencies.
+# Browser testing dependencies are declared in package.json / package-lock.json.

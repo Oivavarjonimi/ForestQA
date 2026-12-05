@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#31502b">
+  <meta name="description" content="ForestQA – synteettisen metsä-ERP:n vertailu, hyväksyntä ja audit-loki.">
+  <title>ForestQA • Metsätiedon laadunvarmistus</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#comparison">Siirry vertailuun</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="ForestQA – etusivu">
+      <svg class="brand-mark" viewBox="0 0 42 46" fill="none" aria-hidden="true">
+        <path d="M21 3 5 25h10L7 36h12v8h4v-8h12l-8-11h10L21 3Z" fill="currentColor"/>
+        <path d="M21 13v23" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+      <span>Forest<span class="brand-qa">QA</span></span>
+    </a>
+    <nav aria-label="Päänavigaatio">
+      <a href="#comparison">Vertailu</a>
+      <a href="#history">Audit history</a>
+    </nav>
+    <span class="demo-label"><span aria-hidden="true"></span>Itsenäinen QA-demo</span>
+  </div>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-image" src="/static/forest-hero.png" alt="" width="1774" height="887" fetchpriority="high">
+    <div class="hero-shade"></div>
+    <div class="hero-content page-width">
+      <p class="eyebrow">METSÄ-ERP:N LAADUNVARMISTUS</p>
+      <h1 id="hero-title">Luottamusta<br>metsätiedon muutokseen.</h1>
+      <p class="hero-intro">Vertaile järjestelmiä. Tunnista poikkeamat.<br>Tee päätös tarkistetun tiedon pohjalta.</p>
+      <a class="button hero-button" href="#comparison">Tutustu vertailuun <span aria-hidden="true">↓</span></a>
+    </div>
+    <span class="hero-caption">SYNTEETTINEN AINEISTO · TODELLINEN QA-TYÖNKULKU</span>
+  </section>
+
+  <div class="workspace page-width">
+    <section id="comparison" class="comparison-section" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-number">01 / VERTAILU</p>
+          <h2 id="comparison-title">Laatu näkyy yksityiskohdissa.</h2>
+        </div>
+        <p class="section-intro">Vanhan ja uuden ERP:n tiedot rinnakkain.<br>Jokainen poikkeama näkyviin ennen hyväksyntää.</p>
+      </div>
+      <div class="comparison-card">
+        <div class="comparison-summary">
+          <div>
+            <span class="card-label">ERP-JÄRJESTELMIEN VERTAILU</span>
+            <p id="summary" role="status">Ladataan vertailua…</p>
+          </div>
+          <span class="data-label">SYNTEETTINEN TESTIAINEISTO</span>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Vertailutaulukko, vieritä vaakasuunnassa" tabindex="0">
+          <table>
+            <thead><tr><th>Tunnus</th><th>Metsäkuvio</th><th>Legacy m³</th><th>Uusi m³</th><th>Erotus m³</th><th>Tulos</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="approval-area">
+          <p>Hyväksyntä alkaa laadukkaasta tiedosta.<small>Vertailun voi hyväksyä, kun poikkeamia ei ole.</small></p>
+          <button id="approve" disabled>Hyväksy vertailu</button>
+        </div>
+        <p id="confirmation" role="status"></p>
+      </div>
+    </section>
+
+    <section id="history" class="history-section" aria-labelledby="history-title">
+      <div class="section-heading history-heading">
+        <div>
+          <p class="eyebrow section-number">02 / JÄLJITETTÄVYYS</p>
+          <h2 id="history-title" lang="en">Audit history</h2>
+          <p class="section-description">Jokainen tarkistus jättää jäljen.</p>
+        </div>
+        <button id="refresh-history" class="secondary" type="button"><span aria-hidden="true">↻</span> Päivitä loki</button>
+      </div>
+      <div class="history-card">
+        <div class="history-meta"><span>TALLENNETUT TAPAHTUMAT</span><span>Uusimmat ensin · UTC</span></div>
+        <p id="history-status" role="status">Ladataan audit-lokia…</p>
+        <ol id="audit-events"></ol>
+      </div>
+      <p class="history-note">Näytetään enintään 100 uusinta tapahtumaa. Hyväksyntä koskee tätä synteettistä demoa.</p>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="page-width footer-content">
+    <div><span class="footer-brand">ForestQA</span><p>Metsätiedon laatu. Päätösten perusta.</p></div>
+    <div class="footer-detail"><p>Itsenäinen QA-harjoitus · Synteettinen aineisto</p><p>Ei Tornatorin tuote tai virallinen metsänhoidon laskentamalli.</p></div>
+  </div>
+  <div class="page-width footer-rule">Esimerkkisääntö: suojeltu pinta-ala vähennetään laskennallisesta hakkuukelpoisesta pinta-alasta.</div>
+</footer>
+</body>
+</html>

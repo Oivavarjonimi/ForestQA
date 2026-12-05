@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+test-results/
+__pycache__/
+.env
+
+# Generated persistent SQLite data (synthetic only)
+data/*.db
+data/*.db-*

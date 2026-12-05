@@ -1,0 +1,11 @@
+{
+  "name": "forestqa",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0"
+  }
+}

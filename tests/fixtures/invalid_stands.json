@@ -1,0 +1,35 @@
+[
+  {
+    "name": "duplicate identifier",
+    "error": "Duplicate ID F-001",
+    "rows": [
+      [
+        "F-001",
+        "Synthetic",
+        12,
+        2,
+        100
+      ],
+      [
+        "F-001",
+        "Duplicate",
+        8,
+        0,
+        120
+      ]
+    ]
+  },
+  {
+    "name": "missing identifier",
+    "error": "Missing ID",
+    "rows": [
+      [
+        "",
+        "Synthetic",
+        12,
+        2,
+        100
+      ]
+    ]
+  }
+]

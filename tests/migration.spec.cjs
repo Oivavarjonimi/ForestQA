@@ -1,0 +1,4 @@
+const {test,expect}=require('@playwright/test');
+test('REQ-01: API detects seeded differences',async({request})=>{const response=await request.get('http://127.0.0.1:8000/api/audit');expect(response.ok()).toBeTruthy();expect((await response.json()).filter(r=>r.status==='FAIL').map(r=>[r.id,r.delta])).toEqual([['F-001',200],['F-003',400]]);});
+test('REQ-02: defects block approval',async({page})=>{await page.goto('http://127.0.0.1:8000');await expect(page.locator('#summary')).toHaveText('2 poikkeamaa / 3 metsäkuviota');await expect(page.getByRole('button',{name:'Hyväksy vertailu'})).toBeDisabled();});
+test('REQ-02: corrected version permits approval',async({page})=>{await page.goto('http://127.0.0.1:8001');await expect(page.locator('#summary')).toHaveText('0 poikkeamaa / 3 metsäkuviota');await page.getByRole('button',{name:'Hyväksy vertailu'}).click();await expect(page.locator('#confirmation')).toContainText('Vertailu hyväksytty');});

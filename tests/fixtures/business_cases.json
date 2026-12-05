@@ -1,0 +1,26 @@
+[
+  {
+    "id": "F-001",
+    "requirement_id": "REQ-01",
+    "area": "12",
+    "protected": "2",
+    "density": "100",
+    "expected": "1000"
+  },
+  {
+    "id": "F-002",
+    "requirement_id": "REQ-01",
+    "area": "8",
+    "protected": "0",
+    "density": "120",
+    "expected": "960"
+  },
+  {
+    "id": "F-003",
+    "requirement_id": "REQ-01",
+    "area": "5",
+    "protected": "5",
+    "density": "80",
+    "expected": "0"
+  }
+]
