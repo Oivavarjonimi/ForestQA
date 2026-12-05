@@ -1,22 +1,136 @@
-# Implementation plan – audit integration
+# ForestQA implementation plan
 
-## Requested scope
+Date: 2026-12-05
 
-Integrate the supplied audit_events table into persistent SQLite storage, add the illustrated Audit history presentation, and adopt the supplied module/test/document structure while retaining the existing synthetic demo and seeded defect.
+Basis: QA-gap-analysis.md, HEAD c707b8c, branch feature/forestqa-v0.2, tag v0.1.0.
 
-## Execution
+Status: **proposal only; human review pending**. No application/test/workflow implementation is authorized by this analysis turn. No commit is created.
 
-1. **RED – completed.** Added storage/API tests before implementation. Missing modules and create_server failed as expected; original four unit tests passed. Added three history/approval browser regressions: all three failed while the original three Playwright tests passed.
-2. **GREEN – completed.** Implemented the audit schema and transactional writes, server-generated event metadata, history API/UI and server approval checks. Organized validation, Decimal rules, comparison and approval into the requested modules.
-3. **REFACTOR – completed.** Kept app.records and app.audit compatibility wrappers; centralized event creation and commit handling; isolated test databases; retained original regressions and expected values.
-4. **Quality gates – completed locally.** 24 Python tests including 5 real HTTP integration tests passed; all 6 Playwright tests passed. Inspected desktop (1200 px) and mobile (390 px) screenshots.
-5. **Documentation – completed.** Updated README, QA model and AI review; added gap analysis and v0.2 review.
-6. **Human review – pending.** Confirm new technical conventions, requirement-ID mapping and business policies. No requirements are approved by this implementation.
+## Starting point: preserve the working system
 
-## Deferred decisions
+The current baseline already includes validation, Decimal arithmetic, comparison, server approval, SQLite audit storage/history, independent literal fixtures, the forest UI and a GitHub Actions workflow. Reuse these components and their public entry points.
 
-Geometry, a business rounding policy and a runtime independent oracle need reviewed requirements and independent expected results. The requested file locations exist without fabricated geometry checks. No external Python dependencies are introduced.
+Actual evidence: the first Python run had 25 passes and one static-asset request timeout; an unchanged isolated rerun passed all 26 tests. Playwright passed all seven tests. Hosted CI and branch protections are not verified. See the gap analysis for exact commands, durations and the diagnostic findings.
 
-## Runtime and test data
+Do not reimplement empty/missing/duplicate-ID checks, replace SQLite, recreate the history UI, remove the seeded defect, or change existing expectations to match production outputs. Keep the existing 19 unit / 7 HTTP tests and seven Playwright scenarios enabled.
 
-Default database: data/forestqa.db, initialized on startup and ignored by Git. The tests create temporary or test-results databases. No fixture edits are used to make failures pass. Existing test and CI entry points remain valid.
+## Work sequence and acceptance evidence
+
+### 1. Confirm requirement contracts and traceability — P0 prerequisite
+
+Targets: T04, T05, T06, T09, T10, T11.
+
+- Review the twelve assessment targets and map them to a canonical requirement catalogue. Reconcile existing REQ-01/02 with illustrative REQ-05/09/10/11; do not silently relabel approved requirements.
+- Confirm negative-area rejection; specify total/protected area relationships, density bounds, treatment of bool/null/strings, and accepted numeric representations.
+- Define precision, supported magnitude, unit, rounding mode, quantization scale, rounding stage and any comparison tolerance.
+- Define geometry scope: accepted GeoJSON structure/types, coordinate system, coordinate validity, ring/topology rules, empty/null geometry handling, area relationship and tolerances.
+- Define the independent runtime oracle contract: expected values and coverage must come from reviewed business requirements, not either ERP adapter or the same production calculation function.
+- Record requirement owner/reviewer, source, rationale, approval state and fixture version. Pending business decisions remain visibly pending.
+
+Exit evidence: human-reviewed acceptance criteria and independent synthetic examples sufficient for RED tests. No requirement approval is performed by the agent.
+
+### 2. Add independent correctness to the existing approval pipeline — P0
+
+Targets: T07, T09, T10; risk R1.
+
+**RED:** Add a regression where both adapters return the same wrong values. Use literal F-001=1000, F-002=960, F-003=0 expectations from the established examples; injected equal wrong results are 1200/960/400. Cover correct/correct, correct/wrong, wrong/correct and wrong/wrong combinations. Add missing/incomplete oracle coverage cases according to the reviewed contract.
+
+**GREEN:** Extend the comparison result or add a small independent verification component consumed by the existing server approval path. Require validation success, ERP comparison success and independent correctness before approval. Do not call harvestable_volume to create the oracle's expected values. Do not treat agreement or an unexecuted oracle as success.
+
+**REFACTOR:** Preserve original comparison-array consumers and existing function signatures where feasible. Introduce any richer outcome/version change explicitly, with compatibility tests. Avoid creating a second approval or persistence subsystem.
+
+Acceptance evidence: identical wrong values produce a deterministic failed verification and a server rejection with a committed finding; valid reviewed cases still approve. BUG-001 remains detectable in default mode; --fixed passes the approved examples. A Playwright test should show rejection despite ERP-to-ERP equality.
+
+Dependency: step 1's oracle contract. Existing literal examples can establish the first RED case before broader policy decisions.
+
+### 3. Complete numeric bounds and precision handling — P0/P1
+
+Targets: T04, T05, T07; risks R2/R4.
+
+**RED:** Extend validation tests with negative total/protected areas, protected > total, negative density and zero/boundary cases only after their rules are reviewed. Add malformed strings, null/bool, NaN and infinity representations, plus equivalent HTTP rejection cases. Add independently calculated rounding ties, below/above ties, fractional areas/density and maximum-magnitude cases.
+
+**GREEN:** Extend forestqa.validation rather than replacing it. Keep checks before ID dictionary conversion. Establish an explicit Decimal context/quantization strategy at the reviewed calculation boundary; reject unsupported values rather than accidentally accepting or rounding them.
+
+**REFACTOR:** Centralize error classification and numeric policy while retaining current integer payload compatibility. Clarify fractional string serialization and any future API contract change.
+
+Acceptance evidence: the negative-area probe becomes a permanent rejecting regression; approved boundary cases pass; invalid/non-finite input never reaches successful approval; precision/rounding matches reviewed literals under both adapters.
+
+Dependency: step 1. Do not choose a rounding policy merely because Python's default is ROUND_HALF_EVEN.
+
+### 4. Close the invalid-input audit gap using existing storage — P1
+
+Targets: T08, T04; risk R3.
+
+**RED:** Add a regression for float NaN that currently returns without an event, and compare it with string "NaN". Specify expected rejection status and audit payload before implementation. Cover other supported invalid representations and a failure while persisting the rejection.
+
+**GREEN:** Separate raw-input evidence preparation from business-value conversion so invalid values can be represented safely and deterministically in a rejection record. Define the dataset-hash canonicalization contract for rejected input. Do not silently coerce invalid input into valid business data. Reuse initialize_database/write_event and transactional behavior.
+
+**REFACTOR:** Use a consistent event/error path; preserve the rule that no successful approval response precedes commit.
+
+Acceptance evidence: each supported invalid input produces the reviewed failure response and a durable rejection event; storage failures remain fail-closed. Add process-restart visibility and concurrent unique-event tests if audit reliability requirements call for them. Schema migration/retention changes need separate scope; existing storage is not replaced.
+
+Dependency: step 1's representation contract; can proceed independently of geometry.
+
+### 5. Implement the defined geometry subset — P1
+
+Target: T06, then T07.
+
+**RED:** Replace the reserved geometry test file with real tests only after independent expected outcomes are reviewed. Populate synthetic fixtures for valid geometry, malformed/empty input, invalid coordinates, open rings, self-intersections and supported multipart cases as applicable. Cases must reflect the agreed scope rather than assumed rules.
+
+**GREEN:** Implement the smallest required validator in forestqa.geometry and integrate its result into server approval. If topology requires a library, select and document it based on the agreed capability; do not add dependencies merely to fill the module.
+
+**REFACTOR:** Keep structural parsing, geometric validity and business area rules distinguishable in findings without duplicating numeric or identifier checks.
+
+Acceptance evidence: real geometry tests are discovered and executed; invalid required geometry blocks approval and produces a persistent finding; valid synthetic cases preserve the existing happy path.
+
+Dependency: step 1's geometry specification. Do not claim geometry coverage from an empty FeatureCollection or an import-only test.
+
+### 6. Expand integration coverage at the existing boundaries — P1
+
+Targets: T01–T03, T07–T11.
+
+- Promote confirmed empty/missing-ID HTTP probes into permanent tests; retain existing duplicate coverage.
+- Add a stale-review regression: obtain a successful comparison, change the server-side dataset, then request approval and verify it uses current validated data. The current implementation recomputes, but the existing test name alone does not prove this sequence.
+- Verify review/approval correlation requirements if introduced; current event/run/correlation IDs are generated per request.
+- Extend independent fixtures additively. Record source requirement, reviewed expectation and human status; never regenerate expected values from production outputs.
+- Ensure every canonical requirement links to meaningful test assertions and event findings where applicable. Add a lightweight completeness check after the requirement catalogue is settled.
+- Add browser scenarios for newly introduced business behavior, including equal-but-wrong rejection and invalid-data findings, while retaining all existing UI tests.
+
+Acceptance evidence: traceable tests cover server enforcement rather than relying solely on disabled buttons; all original expected values and seeded-defect regressions remain intact.
+
+### 7. Establish reproducible and evidenced quality gates — P1
+
+Target: T12; risk R6.
+
+- Investigate the observed five-second static-asset timeout with unchanged tests, isolated versus overlapping suite runs, server readiness/timing and retained logs. Identify a cause before changing timeout policy; do not hide failures with arbitrary retries or disabling tests.
+- Retain the current Python/API and Playwright gates, two application modes and report upload.
+- After verifying the lockfile, prefer npm ci for repeatable CI installs. Consider a structured Python test report and preserve logs on failure; avoid unnecessary runtime dependencies.
+- Verify the existing workflow in its configured Ubuntu/Python 3.12/Node 22 environment. A Windows Python 3.11/Node 24 pass is not equivalent evidence.
+- Once an authorized repository remote/run is available, record the run URL, exact commit SHA, results and artifacts. Check whether quality checks are required for merging.
+- Decide separately whether a deployment/release pipeline is required. No deployment stage currently exists.
+- Resolve the v0.1.0 tag/application-0.2.0 naming inconsistency through a human release decision. Preserve existing history and tags unless explicitly authorized otherwise.
+
+Acceptance evidence: successful hosted run for the reviewed SHA, known required-check configuration, reproducible dependency installation and documented handling of the observed intermittent failure. Any hosting configuration or release changes require their own authorization.
+
+## Suggested delivery order
+
+1. Contract/fixture review and traceability decisions.
+2. Equal-wrong regression and runtime oracle integration; negative-area rejection in parallel only after its contract is settled.
+3. Decimal boundary policy and invalid-input audit reliability.
+4. Defined geometry subset and server integration.
+5. Remaining API/UI regressions and hosted gate evidence.
+
+This is a work ordering proposal, not authorization to spawn parallel agents or modify files now. The independent oracle and numeric approval false positives have higher priority than UI expansion.
+
+## Completion criteria for a future implementation
+
+- Approved target contracts are linked to independent expected results and executable tests.
+- All existing regressions pass without fixture manipulation or disabled tests.
+- Identical wrong results, invalid numeric data and required invalid geometry cannot be approved.
+- Supported rejected requests remain auditable; failed persistence never reports successful approval.
+- Decimal results follow the approved precision/rounding contract.
+- Hosted test results and enforced merge checks are evidenced, or remain explicitly NOT VERIFIED.
+- README, QA-model and AI-review are updated with actual results and human review status in that authorized implementation phase.
+- No commit, push, tag movement or business approval occurs without human authorization.
+
+This assessment only updates the two requested analysis/plan documents.
