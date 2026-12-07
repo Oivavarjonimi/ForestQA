@@ -28,12 +28,13 @@ if errorlevel 1 (
   echo Ei uusia muutoksia committoitavaksi.
 )
 
-git remote get-url origin >nul 2>nul
-if errorlevel 1 (
+set "CURRENT_REMOTE="
+for /f "delims=" %%R in ('git remote get-url origin 2^>nul') do set "CURRENT_REMOTE=%%R"
+if not defined CURRENT_REMOTE (
+  git remote remove origin >nul 2>nul
   git remote add origin "%REMOTE%"
   if errorlevel 1 goto :failed
 ) else (
-  for /f "delims=" %%R in ('git remote get-url origin') do set "CURRENT_REMOTE=%%R"
   if /i not "%CURRENT_REMOTE%"=="%REMOTE%" (
     echo VIRHE: origin osoittaa muualle kuin %REMOTE%
     echo Nykyinen origin: %CURRENT_REMOTE%
