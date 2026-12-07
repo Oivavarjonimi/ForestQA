@@ -134,3 +134,29 @@ This is a work ordering proposal, not authorization to spawn parallel agents or 
 - No commit, push, tag movement or business approval occurs without human authorization.
 
 This assessment only updates the two requested analysis/plan documents.
+
+## Progress follow-up - 2026-12-07
+
+The user's request to continue the project authorized the existing-contract regression subset of step 6. Four additional HTTP tests now cover empty/missing-ID rejections and changed server data after a passing review, including committed findings and preserved history. No production behavior or fixtures changed. Local gates passed: 30 Python tests (19 unit / 11 HTTP) and 7 Playwright tests. See QA-model.md and AI-review.md for traceability and fault-injection evidence.
+
+This completes only that regression subset. Step 1's business decisions, the independent runtime oracle, numeric/geometry policies, invalid non-finite audit handling and hosted gate evidence remain outstanding. Historical proposal-only statements above describe the prior analysis turn; they are not a claim that this follow-up has implemented or approved the full plan.
+
+## Audit reliability progress - 2026-12-07
+
+Step 4's supported non-finite audit gap is now repaired: float/Decimal exceptional values produce persistent rejections, storage failure stays fail-closed, and ordinary JSON hashes are preserved. Finite Decimal inputs also survive audit serialization. The typed evidence contract and exact test mapping are in QA-model.md; human review of the technical format remains pending. Python: 38 passed (23 unit / 15 HTTP); Playwright: 7 passed.
+
+The separate oracle-contract question remains unanswered; steps 1-3 and 5 are not implied complete. Concurrent/crash durability, arbitrary Python source objects, schema migration and retention are outside this repair. The earlier step-6 regression coverage remains intact.
+
+## User-authorized developer mode - 2026-12-07
+
+Completed the separately accepted UI walkthrough scope: six synthetic scenarios, input/expected-result explanations, live comparison/server approval and linked committed audit evidence. Uses the existing validation/calculation/approval/storage path without changing the main dataset or mode. Quality evidence: 46 Python tests and 15 Playwright tests passed; desktop/mobile inspected. See README, QA-model and AI-review for use, mappings and review status.
+
+This completes the developer-mode request, not the broader oracle/numeric/geometry/hosted-CI plan. The oracle contract remains a separate pending decision; no such gate was introduced implicitly.
+
+## Independent correctness delivered - 2026-12-07
+
+The user accepted the bounded oracle contract with "toteuta suunnitellusti" after the explicit values and missing/stale-coverage rule were presented. Step 1's oracle-contract subset and step 2 are now implemented for those baseline references, retaining the already accepted Decimal demonstration. Both adapter outputs must match applicable literal references before HTTP approval; missing, inapplicable, unavailable or unexecuted verification blocks approval. The both-wrong developer case shows ERP PASS, independent FAIL and persisted REJECTED.
+
+Compatibility: comparison-only Python functions and GET /api/audit remain intact; the UI uses the richer GET /api/verification response. Developer catalogue v2 adds one case without changing the prior six numeric expectations. Actual gates: 60 Python tests (35 unit / 25 HTTP) and 17 Playwright tests passed. No fixture manipulation, disabled tests or new dependencies. QA-model records the exact contract; AI-review records authorization and implementation review pending.
+
+Remaining plan work includes numeric bounds/precision/rounding contracts, geometry, broader reference coverage when approved, hosted gate evidence and other previously documented audit reliability limits. This is completion of the bounded oracle scope, not the entire plan.

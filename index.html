@@ -22,6 +22,7 @@
     </a>
     <nav aria-label="Päänavigaatio">
       <a href="#comparison">Vertailu</a>
+      <a href="#developer">Kehittäjätila</a>
       <a href="#history">Audit history</a>
     </nav>
     <span class="demo-label"><span aria-hidden="true"></span>Itsenäinen QA-demo</span>
@@ -59,22 +60,93 @@
         </div>
         <div class="table-scroll" role="region" aria-label="Vertailutaulukko, vieritä vaakasuunnassa" tabindex="0">
           <table>
-            <thead><tr><th>Tunnus</th><th>Metsäkuvio</th><th>Legacy m³</th><th>Uusi m³</th><th>Erotus m³</th><th>Tulos</th></tr></thead>
+            <thead><tr><th>Tunnus</th><th>Metsäkuvio</th><th>Legacy m³</th><th>Uusi m³</th><th>Erotus m³</th><th>ERP-vertailu</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
+        <div class="verification-gate" role="status">
+          <div><strong>Riippumaton tarkistus</strong><span id="oracle-status" class="check-status">Ladataan…</span></div>
+          <p id="oracle-note">Molemmat ERP-tulokset tarkistetaan hyväksyttyjä odotusarvoja vasten.</p>
+        </div>
         <div class="approval-area">
-          <p>Hyväksyntä alkaa laadukkaasta tiedosta.<small>Vertailun voi hyväksyä, kun poikkeamia ei ole.</small></p>
+          <p>Hyväksyntä alkaa laadukkaasta tiedosta.<small>Hyväksyntä edellyttää ERP-vertailun ja riippumattoman tarkistuksen läpäisyä.</small></p>
           <button id="approve" disabled>Hyväksy vertailu</button>
         </div>
         <p id="confirmation" role="status"></p>
       </div>
     </section>
 
+    <section id="developer" class="developer-section" aria-labelledby="developer-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-number">02 / KOKEILE JA HAVAINNOI</p>
+          <h2 id="developer-title">Mitä tapahtuu, kun tieto muuttuu?</h2>
+        </div>
+        <p class="section-intro">Seitsemän testitapausta. Lähtötiedoista päätökseen.<br>Jokaisesta ajosta todellinen audit-tapahtuma.</p>
+      </div>
+      <details id="developer-panel" class="developer-panel">
+        <summary id="developer-toggle"><span>Kehittäjätila</span><span class="developer-summary-hint">Avaa testipaneeli</span></summary>
+        <div class="developer-content">
+          <p class="developer-intro">Valitse synteettinen testitapaus, tutki odotusta ja aja tarkistus. Voit kokeilla palvelinhyväksyntää myös virheellisellä aineistolla ja nähdä, miksi palvelin hylkää sen.</p>
+          <label class="developer-label" for="developer-scenario">Testiskenaario</label>
+          <select id="developer-scenario" disabled><option>Ladataan skenaarioita…</option></select>
+          <p id="developer-description" class="section-description"></p>
+          <div class="developer-grid">
+            <section class="developer-step" aria-labelledby="developer-input-title">
+              <h3 id="developer-input-title"><span>1</span> Lähtötiedot</h3>
+              <div class="table-scroll" role="region" aria-label="Skenaarion lähtötiedot, vieritä vaakasuunnassa" tabindex="0">
+                <table><thead><tr><th>Tunnus</th><th>Metsäkuvio</th><th>Pinta-ala</th><th>Suojeltu</th><th>Tiheys</th></tr></thead><tbody id="developer-inputs"></tbody></table>
+              </div>
+            </section>
+            <section id="developer-expected" class="developer-step developer-expectation" aria-labelledby="developer-expected-title">
+              <h3 id="developer-expected-title"><span>2</span> Odotettu tulos</h3>
+              <p id="developer-expected-decision" class="developer-decision"></p>
+              <ul id="developer-expected-values" class="developer-values"></ul>
+              <p id="developer-reason"></p>
+              <p id="developer-source" class="developer-source"></p>
+            </section>
+          </div>
+          <div class="developer-actions">
+            <button id="developer-run" type="button" disabled>Aja tarkistus</button>
+            <button id="developer-approve" type="button" class="secondary" disabled>Kokeile palvelinhyväksyntää</button>
+          </div>
+          <p class="developer-note">Valinta koskee vain tätä testiä. Sivun päävertailu säilyy ennallaan. Palvelin tarkistaa validoinnin, ERP-vertailun ja riippumattomat odotusarvot ennen hyväksyntää.</p>
+          <p id="developer-status" role="status" aria-live="polite"></p>
+          <section id="developer-result" class="developer-step developer-result" aria-labelledby="developer-result-title" hidden>
+            <h3 id="developer-result-title"><span>3</span> Palvelimen tulos</h3>
+            <div class="developer-outcome"><strong id="developer-outcome"></strong><span id="developer-http" class="data-label"></span></div>
+            <div class="verification-checks">
+              <div><span>ERP-vertailu</span><strong id="developer-erp-status"></strong><small>Ovatko järjestelmien tulokset samat?</small></div>
+              <div><span>Riippumaton tarkistus</span><strong id="developer-oracle-status"></strong><small>Vastaavatko molemmat hyväksyttyjä odotusarvoja?</small></div>
+            </div>
+            <ul id="developer-findings"></ul>
+            <div id="developer-result-table" class="table-scroll" role="region" aria-label="Skenaarion vertailutulos, vieritä vaakasuunnassa" tabindex="0">
+              <table><thead><tr><th>Tunnus</th><th>Legacy m³</th><th>Uusi m³</th><th>Erotus m³</th><th>ERP-vertailu</th></tr></thead><tbody id="developer-result-rows"></tbody></table>
+            </div>
+            <div id="developer-oracle-table" class="oracle-detail" hidden>
+              <h4>Vertailu riippumattomaan odotusarvoon</h4>
+              <div class="table-scroll" role="region" aria-label="Riippumaton tarkistus, vieritä vaakasuunnassa" tabindex="0">
+                <table><thead><tr><th>Tunnus</th><th>Odotus m³</th><th>Legacy m³</th><th>Uusi m³</th><th>Tarkistus</th></tr></thead><tbody id="developer-oracle-rows"></tbody></table>
+              </div>
+            </div>
+            <div id="developer-event" class="developer-event" hidden>
+              <h4>4 · Tallennettu audit-tapahtuma</h4>
+              <p><span id="developer-event-type"></span> · <time id="developer-event-time"></time></p>
+              <a id="developer-event-link" href="#history">Näytä tapahtuma audit-lokissa ↓</a>
+              <details class="developer-metadata"><summary>Tekniset tiedot</summary><dl>
+                <dt>Tapahtumatunnus</dt><dd id="developer-event-id"></dd>
+                <dt>Aineiston SHA-256</dt><dd id="developer-event-hash"></dd>
+              </dl></details>
+            </div>
+          </section>
+        </div>
+      </details>
+    </section>
+
     <section id="history" class="history-section" aria-labelledby="history-title">
       <div class="section-heading history-heading">
         <div>
-          <p class="eyebrow section-number">02 / JÄLJITETTÄVYYS</p>
+          <p class="eyebrow section-number">03 / JÄLJITETTÄVYYS</p>
           <h2 id="history-title" lang="en">Audit history</h2>
           <p class="section-description">Jokainen tarkistus jättää jäljen.</p>
         </div>

@@ -1,11 +1,13 @@
 """Storage contract from the supplied audit_events DDL."""
 from contextlib import closing
+from decimal import Decimal
+import hashlib
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
-from forestqa.audit_log import initialize_database, write_event
+from forestqa.audit_log import initialize_database, make_event, write_event
 
 COLUMNS = (
     "event_id", "timestamp_utc", "audit_run_id", "correlation_id", "actor",
@@ -60,3 +62,47 @@ class AuditStorageTests(unittest.TestCase):
                 with self.assertRaises(sqlite3.IntegrityError):
                     db.execute("INSERT INTO audit_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                                tuple(event[name] for name in COLUMNS))
+
+
+class DatasetEvidenceTests(unittest.TestCase):
+    def event_hash(self, dataset):
+        return make_event(dataset, "Dataset validation", "FAILED", [], [])['dataset_hash']
+
+    def test_existing_json_dataset_hash_is_preserved(self):
+        dataset = [("F-001", "Synthetic", 12, 2, 100)]
+        canonical = b'[["F-001","Synthetic",12,2,100]]'
+        self.assertEqual(self.event_hash(dataset), hashlib.sha256(canonical).hexdigest())
+
+    def test_non_finite_evidence_is_typed_deterministic_and_distinct(self):
+        hashes = []
+        for token in ("nan", "inf", "-inf"):
+            with self.subTest(token=token):
+                dataset = [("F-001", "Synthetic", float(token), 2, 100)]
+                # Independent specification of the audit evidence encoding.
+                canonical = ('forestqa-input-evidence-v1\n'
+                    '["array",[["array",[["str","F-001"],["str","Synthetic"],'
+                    '["float","' + token + '"],["int","2"],["int","100"]]]]]')
+                actual = self.event_hash(dataset)
+                self.assertEqual(actual, hashlib.sha256(canonical.encode('utf-8')).hexdigest())
+                self.assertEqual(actual, self.event_hash(dataset))
+                self.assertNotEqual(actual, self.event_hash([("F-001", "Synthetic", token, 2, 100)]))
+                hashes.append(actual)
+        self.assertEqual(len(set(hashes)), 3)
+
+    def test_decimal_evidence_does_not_convert_to_float_or_string_input(self):
+        for token in ("0.3", "NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token):
+                dataset = [("F-001", "Synthetic", Decimal(token), 0, 3)]
+                canonical = ('forestqa-input-evidence-v1\n'
+                    '["array",[["array",[["str","F-001"],["str","Synthetic"],'
+                    '["decimal","' + token + '"],["int","0"],["int","3"]]]]]')
+                actual = self.event_hash(dataset)
+                self.assertEqual(actual, hashlib.sha256(canonical.encode('utf-8')).hexdigest())
+                self.assertNotEqual(actual, self.event_hash([("F-001", "Synthetic", token, 0, 3)]))
+
+    def test_evidence_tags_cannot_be_impersonated_by_input_values(self):
+        # Both inputs need extended encoding. A user-provided tag-like value
+        # must remain distinguishable from an actual non-finite float.
+        first = [float('nan'), float('inf')]
+        second = [["float", "nan"], float('inf')]
+        self.assertNotEqual(self.event_hash(first), self.event_hash(second))

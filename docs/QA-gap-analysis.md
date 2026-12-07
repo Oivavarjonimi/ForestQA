@@ -117,3 +117,27 @@ No tolerance, rounding mode, area unit, coordinate reference system, supported g
 The application is a synthetic demo without a general data-ingestion endpoint. Authentication, real ERP transactions, retention policies and production tamper resistance are deployment decisions, not automatically authorized additions.
 
 Recommendations and proposed acceptance tests are in IMPLEMENTATION-PLAN.md. No implementation changes are made by this assessment.
+
+## Regression evidence update - 2026-12-07
+
+The assessment above is retained as the historical 2026-12-05 snapshot. Four new tests in tests/test_api.py now replace the T01/T02 empty/missing-ID approval probes with permanent HTTP regressions and cover T07 data changes between a successful review and approval. Rejection event IDs/findings are checked through history and a separate SQLite connection; the previous review is retained unchanged.
+
+Actual local results: 30 Python tests passed (19 unit / 11 HTTP) in 6.538 s, and 7 Playwright tests passed in 13.4 s. Existing tests and fixtures were preserved. Sequential execution did not reproduce the historical timeout; no root cause or general reliability fix is claimed. T07 remains PARTIAL because independent correctness is unresolved; R1-R5 and hosted CI/required-check evidence are unchanged. Human review remains pending.
+
+## Non-finite audit gap update - 2026-12-07
+
+R3 is fixed for the documented float/Decimal/string representations: validation failures now reach SQLite instead of failing during hash serialization. Regression tests cover all three numeric fields, failed GET comparisons, POST rejections and unavailable storage. Finite Decimal source values no longer disconnect HTTP requests during audit serialization. Ordinary JSON-compatible hashes remain unchanged; extended evidence is versioned and type-tagged (see QA-model.md).
+
+Current local evidence: 38 Python tests passed (23 unit / 15 HTTP, 11.157 s); 7 Playwright tests passed (6.1 s). T08 remains PARTIAL overall: this does not establish process-crash durability, concurrency, migration or retention policies. Independent-oracle approval remains pending; R1/R2/R4/R5 and hosted gate evidence are unresolved. Human review is pending. Historical observations above are retained as dated evidence.
+
+## Developer demonstration coverage - 2026-12-07
+
+Six approved-scope developer scenarios now expose existing behavior through the UI and new isolated API actions. There are 46 passing Python tests (26 unit / 20 HTTP integration) and 15 passing Playwright tests. Each developer action is linked to a committed SQLite event with scenario/version metadata; main dataset and mode isolation are covered. UI examples make the current strengths and known seeded defect demonstrable.
+
+This is new demonstration/integration coverage, not resolution of the independent runtime oracle (R1), negative bounds (R2), rounding policy (R4), geometry (R5), hosted CI or human requirement approval. Expected literals shown in the UI do not participate in the runtime approval gate. Feature scope was accepted; implementation review remains pending.
+
+## Independent correctness risk update - 2026-12-07
+
+R1 / T10 is now addressed for the accepted finite reference catalogue. A real shared-calculator fault injection produces ERP agreement at 1200/960/400 but the independent literal verifier rejects against 1000/960/0; HTTP approval returns 409 with committed findings. The new both-wrong developer scenario exposes the same behavior. Missing or input-inapplicable references and UNAVAILABLE/NOT_RUN verification also block approval. This supersedes earlier statements that the bounded oracle contract was unanswered or runtime verification was absent.
+
+Latest evidence: 60 Python tests passed (35 unit / 25 HTTP, 14.286 s), 17 Playwright tests passed (9.8 s), desktop/mobile inspected. Legacy comparison-only endpoints remain comparison-only by design; the UI and approval use the stronger path. T07 is improved but does not imply all numeric/geometric policies are defined. Negative or other unsupported inputs lack applicable references and cannot be approved; R2's explicit general bounds contract remains open. R4/R5, hosted gates and human implementation review also remain open. The precise accepted coverage and requirement/test mapping are in QA-model.md.

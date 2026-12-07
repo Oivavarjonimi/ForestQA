@@ -1,0 +1,57 @@
+
+# git show --stat f7a0925
+commit f7a0925a9d43167a33d6fccb7693bac227390ac1
+Author: Kimmo Lepoaho <lepoaho@gmail.com>
+Date:   Sat Dec 5 12:00:28 2026 +0200
+
+    feat: implement ERP data validation
+
+ .github/workflows/qa.yml           |  22 +++++
+ .gitignore                         |   9 ++
+ AGENTS.md                          |  32 +++++++
+ Codex.PNG                          | Bin 0 -> 34819 bytes
+ ForestQA-demo.PNG                  | Bin 0 -> 35707 bytes
+ README.md                          |  78 ++++++++++++++++
+ app.py                             | 148 ++++++++++++++++++++++++++++++
+ arkkitehtuuri.svg                  |   1 +
+ docs/AI-review.md                  |  71 +++++++++++++++
+ docs/IMPLEMENTATION-PLAN.md        |  22 +++++
+ docs/QA-gap-analysis.md            |  20 +++++
+ docs/QA-model.md                   |  67 ++++++++++++++
+ docs/QA-review-v0.2.md             |  47 ++++++++++
+ forestqa/__init__.py               |   2 +
+ forestqa/approval.py               |   5 ++
+ forestqa/audit_log.py              |  85 ++++++++++++++++++
+ forestqa/business_rules.py         |  31 +++++++
+ forestqa/comparison.py             |  23 +++++
+ forestqa/geometry.py               |   6 ++
+ forestqa/validation.py             |  33 +++++++
+ index.html                         | 100 +++++++++++++++++++++
+ package-lock.json                  |  60 +++++++++++++
+ package.json                       |  11 +++
+  playwright.config.cjs              |  10 +++
+ report.PNG                         | Bin 0 -> 38192 bytes
+ report2.PNG                        | Bin 0 -> 76949 bytes
+ requirements.txt                   |   2 +
+ static/app.js                      | 102 +++++++++++++++++++++
+ static/forest-hero.png             | Bin 0 -> 3159850 bytes
+ static/styles.css                  | 178 +++++++++++++++++++++++++++++++++++++
+ tests/audit_history.spec.cjs       |  47 ++++++++++
+ tests/fixtures/business_cases.json |  26 ++++++
+ tests/fixtures/geometries.geojson  |   4 +
+ tests/fixtures/invalid_stands.json |  35 ++++++++
+ tests/fixtures/valid_stands.json   |  23 +++++
+ tests/migration.spec.cjs           |   4 +
+ tests/test_api.py                  | 117 ++++++++++++++++++++++++
+ tests/test_approval.py             |  13 +++
+ tests/test_audit_log.py            |  62 +++++++++++++
+ tests/test_comparison.py           |  25 ++++++
+ tests/test_geometry.py             |   5 ++
+ tests/test_rounding.py             |  12 +++
+ tests/test_rules.py                |  14 +++
+ tests/test_validation.py           |  22 +++++
+ 44 files changed, 1574 insertions(+)
+ 
+# git show --stat f7a0925
+# git show f7a0925
+# git status

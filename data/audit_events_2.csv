@@ -1,0 +1,12 @@
+event_id;67bf9388-acd4-480e-b61d-56057d677e4e
+timestamp_utc;2026-12-05T09:55:49.544412Z
+audit_run_id;1c32b244-5920-43f1-90f9-52a87c695e08
+correlation_id;3267eb71-bf1b-48eb-9e61-d33997355f33
+actor;anonymous-demo
+event_type;Audit comparison
+status;FAILED
+requirement_ids;"[""REQ-01""]"
+findings_json;"[{""message"": ""F-001: difference 200"", ""id"": ""F-001""}, {""message"": ""F-003: difference 400"", ""id"": ""F-003""}]"
+dataset_hash;443983f3371d7da30d79c24ba859dbe6ff3511b4e8f1bdad458c6e87c7d57bc8
+fixture_version;synthetic-stands-v1
+application_version;0.2.0

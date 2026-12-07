@@ -1,6 +1,7 @@
 """Persistent SQLite audit storage using only the Python standard library."""
 from contextlib import closing
 from datetime import datetime, timezone
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -66,9 +67,43 @@ def read_events(path, limit=100):
     return result
 
 
+def _typed_evidence(value):
+    """Encode input types, never coerce invalid input into business values."""
+    if value is None:
+        return ["null"]
+    if isinstance(value, bool):
+        return ["bool", value]
+    if isinstance(value, str):
+        return ["str", value]
+    if isinstance(value, int):
+        return ["int", str(value)]
+    if isinstance(value, float):
+        return ["float", str(value)]
+    if isinstance(value, Decimal):
+        return ["decimal", str(value)]
+    if isinstance(value, (list, tuple)):
+        return ["array", [_typed_evidence(item) for item in value]]
+    if isinstance(value, dict) and all(isinstance(key, str) for key in value):
+        return ["object", [[key, _typed_evidence(value[key])] for key in sorted(value)]]
+    raise ValueError("Unsupported audit input type: " + type(value).__name__)
+
+
+def _dataset_evidence(dataset):
+    """Preserve legacy hashes; version the encoding needed for non-JSON numbers."""
+    try:
+        return json.dumps(dataset, ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":"), allow_nan=False)
+    except (ValueError, TypeError):
+        # Tag the entire tree so input arrays/objects cannot impersonate a tag.
+        # The prefix separates this format from every ordinary JSON document.
+        return "forestqa-input-evidence-v1\n" + json.dumps(
+            _typed_evidence(dataset), ensure_ascii=False, separators=(",", ":"),
+            allow_nan=False,
+        )
+
+
 def make_event(dataset, event_type, status, requirement_ids, findings):
-    canonical = json.dumps(dataset, ensure_ascii=False, sort_keys=True,
-                           separators=(",", ":"), allow_nan=False)
+    canonical = _dataset_evidence(dataset)
     return {
         "event_id": str(uuid4()),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),

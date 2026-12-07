@@ -1,0 +1,2 @@
+event_id;timestamp_utc;audit_run_id;correlation_id;actor;event_type;status;requirement_ids;findings_json;dataset_hash;fixture_version;application_version
+67bf9388-acd4-480e-b61d-56057d677e4e;2026-12-05T09:55:49.544412Z;1c32b244-5920-43f1-90f9-52a87c695e08;3267eb71-bf1b-48eb-9e61-d33997355f33;anonymous-demo;Audit comparison;FAILED;"[""REQ-01""]";"[{""message"": ""F-001: difference 200"", ""id"": ""F-001""}, {""message"": ""F-003: difference 400"", ""id"": ""F-003""}]";443983f3371d7da30d79c24ba859dbe6ff3511b4e8f1bdad458c6e87c7d57bc8;synthetic-stands-v1;0.2.0

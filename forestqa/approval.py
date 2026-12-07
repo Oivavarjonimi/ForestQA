@@ -1,4 +1,4 @@
-"""Server-side REQ-02 decision on a freshly computed comparison."""
+"""Comparison agreement predicate; HTTP approval also requires the independent oracle."""
 
 
 def can_approve(comparison):
