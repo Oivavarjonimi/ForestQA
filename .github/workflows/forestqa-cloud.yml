@@ -1,0 +1,22 @@
+name: ForestQA Cloud
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r cloud/requirements-dev.txt playwright
+      - run: python -B -m unittest discover -s tests -v
+      - run: python -B -m unittest cloud.test_cloud -v
+      - run: python -B -m cloud.package_code
+      - run: cfn-lint cloud/template.yaml
+      - run: python -B -c "from cloud.backend import handler"
+        working-directory: cloud/build
+      - run: python -m playwright install --with-deps chromium
+      - run: python -B -m cloud.browser_test

@@ -1,3 +1,8 @@
+// The Cloud Edition loopback bridge only accepts these same-origin requests.
+function forestRequest(url, options = {}) {
+  return fetch(url, {...options, headers: {'X-ForestQA': '1'}});
+}
+
 const approveButton = document.querySelector('#approve');
 const confirmation = document.querySelector('#confirmation');
 let comparisonPassed = false;
@@ -21,7 +26,7 @@ async function loadHistory() {
   const refresh = document.querySelector('#refresh-history');
   refresh.disabled = true;
   try {
-    const response = await fetch('/api/audit-history', {cache: 'no-store'});
+    const response = await forestRequest('/api/audit-history', {cache: 'no-store'});
     if (!response.ok) throw Error('History unavailable');
     const events = await response.json();
     const list = document.querySelector('#audit-events');
@@ -71,7 +76,7 @@ approveButton.addEventListener('click', async () => {
   approveButton.disabled = true;
   confirmation.textContent = 'Tarkistetaan hyväksyntä palvelimella…';
   try {
-    const response = await fetch('/api/approve', {method: 'POST'});
+    const response = await forestRequest('/api/approve', {method: 'POST'});
     const result = await response.json();
     if (result.verification) showMainVerification(result.verification);
     if (response.ok && result.approved) {
@@ -93,7 +98,7 @@ document.querySelector('#refresh-history').addEventListener('click', loadHistory
 
 (async () => {
   try {
-    const response = await fetch('/api/verification', {cache: 'no-store'});
+    const response = await forestRequest('/api/verification', {cache: 'no-store'});
     if (!response.ok) throw Error('API error');
     const result = await response.json();
     const data = result.comparison;
@@ -187,7 +192,7 @@ document.querySelector('#refresh-history').addEventListener('click', loadHistory
     setBusy(true);
     status.textContent = 'Ladataan skenaarioita…';
     try {
-      const response = await fetch('/api/developer/scenarios', {cache: 'no-store'});
+      const response = await forestRequest('/api/developer/scenarios', {cache: 'no-store'});
       if (!response.ok) throw Error('Skenaarioiden lataus epäonnistui. Sulje paneeli ja avaa se uudelleen.');
       scenarios = await response.json();
       select.replaceChildren();
@@ -212,7 +217,7 @@ document.querySelector('#refresh-history').addEventListener('click', loadHistory
     clearResult();
     status.textContent = 'Palvelin tarkistaa aineiston ja tallentaa tapahtuman…';
     try {
-      const response = await fetch('/api/developer/' + encodeURIComponent(scenarioId) + '/' + action, {method: 'POST'});
+      const response = await forestRequest('/api/developer/' + encodeURIComponent(scenarioId) + '/' + action, {method: 'POST'});
       const result = await response.json();
       if (!result.event) throw Error(result.error || 'Suoritusta ei voitu vahvistaa. Tarkista audit-loki.');
       if (result.scenario_id !== scenarioId) throw Error('Vastaus ei vastaa valittua testitapausta. Tarkista audit-loki.');

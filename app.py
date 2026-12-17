@@ -38,6 +38,70 @@ def evaluate_dataset(dataset, fixed, shared_defect=False):
     return compare_records(legacy, modern)
 
 
+def evaluate_and_store(save, default_fixed, approval=False, scenario=None, detailed=False):
+    # The decision and its hash use the same server-owned dataset snapshot.
+    dataset = list(SEED) if scenario is None else scenario["dataset"]
+    fixed = default_fixed if scenario is None else scenario["fixed"]
+    needs_verification = approval or detailed or scenario is not None
+    verification = {"version": ORACLE_VERSION, "status": "NOT_RUN", "rows": [], "findings": []}
+    try:
+        if scenario is not None and scenario.get("shared_defect", False):
+            comparison = evaluate_dataset(dataset, fixed, shared_defect=True)
+        else:
+            comparison = evaluate_dataset(dataset, fixed)
+        passed = can_approve(comparison)
+        if needs_verification:
+            verification = verify_results(dataset, comparison)
+        findings = [{"message": f'{row["id"]}: difference {row["delta"]}', "id": row["id"]}
+                    for row in comparison if row["status"] == "FAIL"]
+        if not findings:
+            findings = [{"message": "All comparison values match"}]
+        event_type = "Approval requested" if approval else "Audit comparison"
+        requirements = ["REQ-02"] if approval else ["REQ-01"]
+        http_status = 200
+    except ValueError as error:
+        comparison = []
+        passed = False
+        findings = [{"message": str(error)}]
+        event_type = "Approval requested" if approval else "Dataset validation"
+        requirements = ["REQ-02"] if approval else []
+        http_status = 422
+    if needs_verification:
+        passed = passed and verification["status"] == "PASS"
+        findings.extend(verification["findings"])
+        if not verification["findings"]:
+            findings.append({"message": "Independent verification " + verification["status"],
+                             "oracle_version": verification["version"], "code": verification["status"]})
+    status = ("APPROVED" if passed else "REJECTED") if approval else ("PASSED" if passed else "FAILED")
+    if scenario is not None:
+        event_type = "Developer approval" if approval else "Developer comparison"
+        findings.append({"message": "Developer scenario: " + scenario["id"] + " · " + scenario["title"],
+                         "scenario_id": scenario["id"]})
+    event = make_event(dataset, event_type, status, requirements, findings)
+    if scenario is not None:
+        event["fixture_version"] = scenario["fixture_version"]
+    # A success response is impossible until the storage backend acknowledges the write.
+    save(event)
+    if scenario is not None or detailed:
+        event_view = dict(event)
+        event_view["requirement_ids"] = json.loads(event["requirement_ids"])
+        event_view["findings"] = json.loads(event_view.pop("findings_json"))
+        response_status = (200 if passed else 409) if approval else http_status
+        return response_status, {
+            "scenario_id": scenario["id"] if scenario is not None else None, "status": status,
+            "approved": passed if approval else None, "approval_allowed": passed,
+            "comparison": comparison, "verification": verification, "event": event_view,
+        }
+    if approval:
+        return (200 if passed else 409), {
+            "approved": passed, "event_id": event["event_id"], "findings": findings,
+            "verification": verification,
+        }
+    if http_status != 200:
+        return http_status, {"error": findings[0]["message"], "event_id": event["event_id"]}
+    return 200, comparison
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_file(self, path, content_type):
         try:
@@ -63,67 +127,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def evaluate_and_log(self, approval=False, scenario=None, detailed=False):
-        # The decision and its hash use the same server-owned dataset snapshot.
-        dataset = list(SEED) if scenario is None else scenario["dataset"]
-        fixed = self.server.fixed if scenario is None else scenario["fixed"]
-        needs_verification = approval or detailed or scenario is not None
-        verification = {"version": ORACLE_VERSION, "status": "NOT_RUN", "rows": [], "findings": []}
-        try:
-            if scenario is not None and scenario.get("shared_defect", False):
-                comparison = evaluate_dataset(dataset, fixed, shared_defect=True)
-            else:
-                comparison = evaluate_dataset(dataset, fixed)
-            passed = can_approve(comparison)
-            if needs_verification:
-                verification = verify_results(dataset, comparison)
-            findings = [{"message": f'{row["id"]}: difference {row["delta"]}', "id": row["id"]}
-                        for row in comparison if row["status"] == "FAIL"]
-            if not findings:
-                findings = [{"message": "All comparison values match"}]
-            event_type = "Approval requested" if approval else "Audit comparison"
-            requirements = ["REQ-02"] if approval else ["REQ-01"]
-            http_status = 200
-        except ValueError as error:
-            comparison = []
-            passed = False
-            findings = [{"message": str(error)}]
-            event_type = "Approval requested" if approval else "Dataset validation"
-            requirements = ["REQ-02"] if approval else []
-            http_status = 422
-        if needs_verification:
-            passed = passed and verification["status"] == "PASS"
-            findings.extend(verification["findings"])
-            if not verification["findings"]:
-                findings.append({"message": "Independent verification " + verification["status"],
-                                 "oracle_version": verification["version"], "code": verification["status"]})
-        status = ("APPROVED" if passed else "REJECTED") if approval else ("PASSED" if passed else "FAILED")
-        if scenario is not None:
-            event_type = "Developer approval" if approval else "Developer comparison"
-            findings.append({"message": "Developer scenario: " + scenario["id"] + " · " + scenario["title"],
-                             "scenario_id": scenario["id"]})
-        event = make_event(dataset, event_type, status, requirements, findings)
-        if scenario is not None:
-            event["fixture_version"] = scenario["fixture_version"]
-        # A success response is impossible until the SQLite transaction commits.
-        write_event(self.server.audit_db, event)
-        if scenario is not None or detailed:
-            event_view = dict(event)
-            event_view["requirement_ids"] = json.loads(event["requirement_ids"])
-            event_view["findings"] = json.loads(event_view.pop("findings_json"))
-            response_status = (200 if passed else 409) if approval else http_status
-            return response_status, {
-                "scenario_id": scenario["id"] if scenario is not None else None, "status": status,
-                "approved": passed if approval else None, "approval_allowed": passed,
-                "comparison": comparison, "verification": verification, "event": event_view,
-            }
-        if approval:
-            return (200 if passed else 409), {
-                "approved": passed, "event_id": event["event_id"], "findings": findings,
-                "verification": verification,
-            }
-        if http_status != 200:
-            return http_status, {"error": findings[0]["message"], "event_id": event["event_id"]}
-        return 200, comparison
+        return evaluate_and_store(
+            lambda event: write_event(self.server.audit_db, event),
+            self.server.fixed, approval, scenario, detailed,
+        )
 
     def do_GET(self):
         try:

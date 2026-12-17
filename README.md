@@ -1,3 +1,9 @@
+# ForestQA Cloud Edition
+
+[Suomenkielinen käyttöönotto ja purku](cloud/README.md) · [AWS SAM](cloud/template.yaml) · [Cloud tests](cloud/test_cloud.py)
+
+Run the existing Finnish UI on localhost with IAM-authenticated Lambda invocation and a DynamoDB audit trail. Use synthetic data only. The original SQLite demo below remains available without AWS.
+
 # ForestQA – AI-assisted forest ERP quality assurance lab
 
 Independent QA demonstration for a synthetic forestry ERP migration. This is not a Tornator system, customer dataset or official forestry calculation model.
